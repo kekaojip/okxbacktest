@@ -3,4 +3,4 @@
 set -u
 echo "python: $(python3 --version)"
 echo "runner time (UTC): $(date -u)"
-python3 scripts/probe.py
+python3 scripts/fetch.py
