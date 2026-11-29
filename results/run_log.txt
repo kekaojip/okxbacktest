@@ -1,5 +1,5 @@
 python: Python 3.14.4
-runner time (UTC): Sun Nov 29 09:33:52 UTC 2026
+runner time (UTC): Sun Nov 29 09:34:53 UTC 2026
 OK   A entry fill got 765.3825 want 765.3825
 OK   A qty got 2.613073 want 2.613073
 OK   A exit fill got 834.5825 want 834.5825
