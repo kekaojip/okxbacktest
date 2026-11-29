@@ -1,34 +1,50 @@
 python: Python 3.14.4
-runner time (UTC): Sun Nov 29 08:55:21 UTC 2026
-# OKX probe
-
-host = https://www.okx.com
-
-- https://www.okx.com: 200 {"code":"0","data":[{"ts":"1795942522112"}],"msg":""}
-- https://aws.okx.com: -1 URLError(gaierror(-5, 'No address associated with hostname'))
-- https://my.okx.com: 200 {"code":"0","data":[{"ts":"1795942522417"}],"msg":""}
-- https://okx.com: 200 {"code":"0","data":[{"ts":"1795942523033"}],"msg":""}
-
-SWAP count = 554; keys = ['alias', 'auctionEndTime', 'baseCcy', 'category', 'contTdSwTime', 'ctMult', 'ctType', 'ctVal', 'ctValCcy', 'expTime', 'floatPxLmtPct', 'freq', 'futureSettlement', 'groupId', 'initPxLmtPct', 'instCategory', 'instFamily', 'instId', 'instIdCode', 'instType', 'lever', 'listTime', 'longPosRemainingQuota', 'lotSz', 'maxIcebergSz', 'maxLmtAmt', 'maxLmtSz', 'maxMktAmt', 'maxMktSz', 'maxPlatOICoinLmt', 'maxPlatOILmt', 'maxPxLmtPct', 'maxStopSz', 'maxTriggerSz', 'maxTwapSz', 'method', 'minSz', 'openType', 'optType', 'posLmtAmt', 'posLmtPct', 'preMktSwTime', 'quoteCcy', 'rpiMinLevel', 'rpiMinPxBand', 'ruleType', 'seriesId', 'settleCcy', 'shortPosRemainingQuota', 'state', 'stk', 'tickSz', 'tradeQuoteCcyList', 'uly', 'upcChg']
-
-## equity-like swaps
-- AAPL-USDT-SWAP uly=AAPL-USDT fam=AAPL-USDT ctVal=1 AAPL list=2026-03-04 08:15 state=live cat=3
-- AMD-USDT-SWAP uly=AMD-USDT fam=AMD-USDT ctVal=1 AMD list=2026-03-11 10:00 state=live cat=3
-- AMZN-USDT-SWAP uly=AMZN-USDT fam=AMZN-USDT ctVal=1 AMZN list=2026-02-26 07:30 state=live cat=3
-- AVGO-USDT-SWAP uly=AVGO-USDT fam=AVGO-USDT ctVal=1 AVGO list=2026-04-29 06:00 state=live cat=3
-- COIN-USDT-SWAP uly=COIN-USDT fam=COIN-USDT ctVal=1 COIN list=2026-02-26 07:45 state=live cat=3
-- CRCL-USDT-SWAP uly=CRCL-USDT fam=CRCL-USDT ctVal=1 CRCL list=2026-02-26 08:00 state=live cat=3
-- GOOGL-USDT-SWAP uly=GOOGL-USDT fam=GOOGL-USDT ctVal=1 GOOGL list=2026-03-04 07:45 state=live cat=3
-- HOOD-USDT-SWAP uly=HOOD-USDT fam=HOOD-USDT ctVal=1 HOOD list=2026-02-25 07:00 state=live cat=3
-- INTC-USDT-SWAP uly=INTC-USDT fam=INTC-USDT ctVal=1 INTC list=2026-02-26 07:00 state=live cat=3
-- META-USDT-SWAP uly=META-USDT fam=META-USDT ctVal=1 META list=2026-03-04 08:30 state=live cat=3
-- MSFT-USDT-SWAP uly=MSFT-USDT fam=MSFT-USDT ctVal=1 MSFT list=2026-03-04 08:00 state=live cat=3
-- MSTR-USDT-SWAP uly=MSTR-USDT fam=MSTR-USDT ctVal=1 MSTR list=2026-02-25 10:00 state=live cat=3
-- MU-USDT-SWAP uly=MU-USDT fam=MU-USDT ctVal=1 MU list=2026-03-04 07:15 state=live cat=3
-- NVDA-USDT-SWAP uly=NVDA-USDT fam=NVDA-USDT ctVal=1 NVDA list=2026-03-04 07:00 state=live cat=3
-- QQQ-USDT-SWAP uly=QQQ-USDT fam=QQQ-USDT ctVal=1 QQQ list=2026-03-04 08:45 state=live cat=3
-- SAMSUNG-USDT-SWAP uly=SAMSUNG-USDT fam=SAMSUNG-USDT ctVal=1 SAMSUNG list=2026-06-10 05:45 state=live cat=3
-- SKHYNIX-USDT-SWAP uly=SKHYNIX-USDT fam=SKHYNIX-USDT ctVal=1 SKHYNIX list=2026-06-10 05:50 state=live cat=3
-- SNDK-USDT-SWAP uly=SNDK-USDT fam=SNDK-USDT ctVal=1 SNDK list=2026-03-04 07:30 state=live cat=3
-- SPY-USDT-SWAP uly=SPY-USDT fam=SPY-USDT ctVal=1 SPY list=2026-03-04 09:00 state=live cat=3
-- TSLA-US
+runner time (UTC): Sun Nov 29 09:00:24 UTC 2026
+c4h_BTC {"inst": "BTC-USDT-SWAP", "bar": "4H", "rows": 11127, "requests": 38, "first": "2021-11-01 00:00", "last": "2026-11-29 08:00", "secs": 7.8}
+c4h_ETH {"inst": "ETH-USDT-SWAP", "bar": "4H", "rows": 11127, "requests": 38, "first": "2021-11-01 00:00", "last": "2026-11-29 08:00", "secs": 7.8}
+c4h_SOL {"inst": "SOL-USDT-SWAP", "bar": "4H", "rows": 11127, "requests": 38, "first": "2021-11-01 00:00", "last": "2026-11-29 08:00", "secs": 7.8}
+c4h_BNB {"inst": "BNB-USDT-SWAP", "bar": "4H", "rows": 8623, "requests": 29, "first": "2022-12-23 08:00", "last": "2026-11-29 08:00", "secs": 5.9}
+c4h_XRP {"inst": "XRP-USDT-SWAP", "bar": "4H", "rows": 11127, "requests": 38, "first": "2021-11-01 00:00", "last": "2026-11-29 08:00", "secs": 7.9}
+c4h_DOGE {"inst": "DOGE-USDT-SWAP", "bar": "4H", "rows": 11127, "requests": 38, "first": "2021-11-01 00:00", "last": "2026-11-29 08:00", "secs": 8.0}
+btc1h {"inst": "BTC-USDT-SWAP", "bar": "1H", "rows": 7234, "requests": 25, "first": "2026-02-01 00:00", "last": "2026-11-29 09:00", "secs": 5.2}
+st15_USDC {"inst": "USDC-USDT", "bar": "15m", "rows": 27589, "requests": 92, "first": "2026-02-15 00:00", "last": "2026-11-29 09:00", "secs": 19.4}
+st15_USD1 {"inst": "USD1-USDT", "bar": "15m", "rows": 27589, "requests": 92, "first": "2026-02-15 00:00", "last": "2026-11-29 09:00", "secs": 19.1}
+eq15_NVDA {"inst": "NVDA-USDT-SWAP", "bar": "15m", "rows": 25929, "requests": 87, "first": "2026-03-04 07:00", "last": "2026-11-29 09:00", "secs": 18.2}
+idx30_NVDA {"inst": "NVDA-USDT", "bar": "30m", "rows": 12965, "requests": 130, "first": "2026-03-04 07:00", "last": "2026-11-29 09:00", "secs": 46.9}
+eq15_TSLA {"inst": "TSLA-USDT-SWAP", "bar": "15m", "rows": 26593, "requests": 89, "first": "2026-02-25 09:00", "last": "2026-11-29 09:00", "secs": 19.6}
+idx30_TSLA {"inst": "TSLA-USDT", "bar": "30m", "rows": 13297, "requests": 133, "first": "2026-02-25 09:00", "last": "2026-11-29 09:00", "secs": 47.5}
+eq15_AAPL {"inst": "AAPL-USDT-SWAP", "bar": "15m", "rows": 25924, "requests": 87, "first": "2026-03-04 08:15", "last": "2026-11-29 09:00", "secs": 19.1}
+idx30_AAPL {"inst": "AAPL-USDT", "bar": "30m", "rows": 12962, "requests": 130, "first": "2026-03-04 08:30", "last": "2026-11-29 09:00", "secs": 46.4}
+eq15_MSFT {"inst": "MSFT-USDT-SWAP", "bar": "15m", "rows": 25925, "requests": 87, "first": "2026-03-04 08:00", "last": "2026-11-29 09:00", "secs": 18.8}
+idx30_MSFT {"inst": "MSFT-USDT", "bar": "30m", "rows": 12963, "requests": 130, "first": "2026-03-04 08:00", "last": "2026-11-29 09:00", "secs": 47.3}
+eq15_AMZN {"inst": "AMZN-USDT-SWAP", "bar": "15m", "rows": 26503, "requests": 89, "first": "2026-02-26 07:30", "last": "2026-11-29 09:00", "secs": 19.0}
+idx30_AMZN {"inst": "AMZN-USDT", "bar": "30m", "rows": 13252, "requests": 133, "first": "2026-02-26 07:30", "last": "2026-11-29 09:00", "secs": 48.8}
+eq15_META {"inst": "META-USDT-SWAP", "bar": "15m", "rows": 25923, "requests": 87, "first": "2026-03-04 08:30", "last": "2026-11-29 09:00", "secs": 18.4}
+idx30_META {"inst": "META-USDT", "bar": "30m", "rows": 12962, "requests": 130, "first": "2026-03-04 08:30", "last": "2026-11-29 09:00", "secs": 46.8}
+eq15_GOOGL {"inst": "GOOGL-USDT-SWAP", "bar": "15m", "rows": 25926, "requests": 87, "first": "2026-03-04 07:45", "last": "2026-11-29 09:00", "secs": 19.2}
+idx30_GOOGL {"inst": "GOOGL-USDT", "bar": "30m", "rows": 12963, "requests": 130, "first": "2026-03-04 08:00", "last": "2026-11-29 09:00", "secs": 47.0}
+eq15_MU {"inst": "MU-USDT-SWAP", "bar": "15m", "rows": 25928, "requests": 87, "first": "2026-03-04 07:15", "last": "2026-11-29 09:00", "secs": 18.3}
+idx30_MU {"inst": "MU-USDT", "bar": "30m", "rows": 12964, "requests": 130, "first": "2026-03-04 07:30", "last": "2026-11-29 09:00", "secs": 46.6}
+eq15_SNDK {"inst": "SNDK-USDT-SWAP", "bar": "15m", "rows": 25927, "requests": 87, "first": "2026-03-04 07:30", "last": "2026-11-29 09:00", "secs": 18.8}
+idx30_SNDK {"inst": "SNDK-USDT", "bar": "30m", "rows": 12964, "requests": 130, "first": "2026-03-04 07:30", "last": "2026-11-29 09:00", "secs": 47.0}
+eq15_SKHYNIX {"inst": "SKHYNIX-USDT-SWAP", "bar": "15m", "rows": 16525, "requests": 56, "first": "2026-06-10 06:00", "last": "2026-11-29 09:00", "secs": 11.7}
+idx30_SKHYNIX {"inst": "SKHYNIX-USDT", "bar": "30m", "rows": 8263, "requests": 83, "first": "2026-06-10 06:00", "last": "2026-11-29 09:00", "secs": 30.0}
+fund_BTC {"rows": 285, "first": "2026-08-26 16:00", "last": "2026-11-29 08:00"}
+fund_ETH {"rows": 285, "first": "2026-08-26 16:00", "last": "2026-11-29 08:00"}
+fund_SOL {"rows": 285, "first": "2026-08-26 16:00", "last": "2026-11-29 08:00"}
+fund_BNB {"rows": 285, "first": "2026-08-26 16:00", "last": "2026-11-29 08:00"}
+fund_XRP {"rows": 285, "first": "2026-08-26 16:00", "last": "2026-11-29 08:00"}
+fund_DOGE {"rows": 285, "first": "2026-08-26 16:00", "last": "2026-11-29 08:00"}
+fund_NVDA {"rows": 285, "first": "2026-08-26 16:00", "last": "2026-11-29 08:00"}
+fund_TSLA {"rows": 285, "first": "2026-08-26 16:00", "last": "2026-11-29 08:00"}
+fund_AAPL {"rows": 285, "first": "2026-08-26 16:00", "last": "2026-11-29 08:00"}
+fund_MSFT {"rows": 285, "first": "2026-08-26 16:00", "last": "2026-11-29 08:00"}
+fund_AMZN {"rows": 285, "first": "2026-08-26 16:00", "last": "2026-11-29 08:00"}
+fund_META {"rows": 285, "first": "2026-08-26 16:00", "last": "2026-11-29 08:00"}
+fund_GOOGL {"rows": 285, "first": "2026-08-26 16:00", "last": "2026-11-29 08:00"}
+fund_MU {"rows": 285, "first": "2026-08-26 16:00", "last": "2026-11-29 08:00"}
+fund_SNDK {"rows": 285, "first": "2026-08-26 16:00", "last": "2026-11-29 08:00"}
+fund_SKHYNIX {"rows": 285, "first": "2026-08-26 16:00", "last": "2026-11-29 08:00"}
+  api code 50025 Number of instFamilyList values exceeds the maximum limit of 5 /api/v5/public/market-data-history?module=3&instType=SWAP&instFamilyList=BTC-USDT,ETH-USDT,SOL-USDT,BNB-USDT,XRP-USDT,DOGE-USDT&dateAggrType=monthly&begin=1635724800000&end=1788220800000
+market-data-history: {"response_head": "{\"code\": \"50025\", \"data\": [], \"msg\": \"Number of instFamilyList values exceeds the maximum limit of 5\"}", "n_urls": 0, "downloaded": 0}
+done 2026-11-29 09:12
