@@ -35,6 +35,15 @@ def get(url, binary=False, tries=5):
             with urllib.request.urlopen(req, timeout=60) as r:
                 b = r.read()
             return b if binary else json.loads(b.decode("utf-8", "replace"))
+        except urllib.error.HTTPError as e:
+            body = e.read()[:300].decode("utf-8", "replace")
+            log("  http", e.code, body, url[:170])
+            if e.code == 400:
+                try:
+                    return json.loads(body)
+                except Exception:  # noqa
+                    return None
+            time.sleep(2 * (k + 1))
         except Exception as e:  # noqa
             log("  retry", k, repr(e)[:150], url[:160])
             time.sleep(2 * (k + 1))
@@ -67,8 +76,15 @@ def to_ms(v):
     return None
 
 
-ranges = [(ms(2021, 11, 1), ms(2022, 12, 31)), (ms(2023, 1, 1), ms(2023, 12, 31)), (ms(2024, 1, 1), ms(2024, 12, 31)),
-          (ms(2025, 1, 1), ms(2025, 12, 31)), (ms(2026, 1, 1), ms(2026, 9, 30))]
+ranges = []
+for y in range(2021, 2026):
+    for q in range(4):
+        m0 = 1 + 3 * q
+        if (y, m0) < (2021, 10):
+            continue
+        end = ms(y + 1, 1, 1) - 86400000 if q == 3 else ms(y, m0 + 3, 1) - 86400000
+        ranges.append((ms(y, m0, 1), end))
+ranges.append((ms(2026, 1, 1), ms(2026, 9, 30)))
 shown_head = 0
 report = {}
 for sym in COINS + EQUITY:

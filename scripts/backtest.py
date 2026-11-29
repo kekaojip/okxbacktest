@@ -92,6 +92,26 @@ def load_funding(name):
     return out
 
 
+# Share splits seen in the data: contract prices before the split are divided by the ratio so that
+# highs, lows and P0 stay comparable.  SanDisk split 8-for-1; OKX switched the contract at 2026-11-20 03:00 UTC.
+SPLITS = {"SNDK": [(int(datetime(2026, 11, 20, 3, 0, tzinfo=UTC).timestamp() * 1000), 8.0)]}
+
+
+def adjust_splits(sym, bars):
+    for t_split, ratio in SPLITS.get(sym, []):
+        out = []
+        for ts, o, h, l, c in bars:
+            if ts < t_split:
+                o, h, l, c = o / ratio, h / ratio, l / ratio, c / ratio
+            else:
+                o = o / ratio if o > 4 * c else o
+                h = h / ratio if h > 4 * c else h
+                l = l / ratio if l > 4 * c else l
+            out.append((ts, o, h, l, c))
+        bars = out
+    return bars
+
+
 # ---------------------------------------------------------------- accounting
 class Funding:
     """Funding settlements per instrument; `cover_from` = first settlement we actually have."""
@@ -327,7 +347,8 @@ def run_E(eq, funding, max_pos=5):
         l = [b[3] for b in b4]
         c = [b[4] for b in b4]
         ts = [b[0] for b in b4]
-        used_L, used_H = set(), set()
+        used_L = set()
+        below_prev = None
         for i in range(179, n - 1):
             w0 = i - 179
             H = max(h[w0:i + 1])
@@ -335,10 +356,11 @@ def run_E(eq, funding, max_pos=5):
             L = min(l[j:i + 1])
             kL = max(k for k in range(j, i + 1) if l[k] == L)
             t_check = ts[i] + H4
-            # shadow: first 4H close at least 20% under H, buying into the panic
-            if c[i] <= 0.8 * H and ts[j] not in used_H:
-                used_H.add(ts[j])
+            # shadow: the 4H close crosses from above to below H x 0.80, i.e. buying into the panic
+            below = c[i] <= 0.8 * H
+            if below and below_prev is False:
                 shadows.append({"sym": sym, "t": t_check, "px": c[i], "H": H, "L": L, "tH": ts[j], "tL": ts[kL]})
+            below_prev = below
             if L <= 0.8 * H and i - kL >= 6 and (ts[kL], round(L, 8)) not in used_L:
                 used_L.add((ts[kL], round(L, 8)))
                 cands.append({"sym": sym, "t": t_check, "px": c[i], "H": H, "L": L, "tH": ts[j], "tL": ts[kL]})
@@ -647,11 +669,11 @@ def money(x):
 def main():
     os.makedirs(RES, exist_ok=True)
     c4h = {c: load(f"c4h_{c}") for c in COINS}
-    eqbars = {s: load(f"eq15_{s}") for s in STOCKS}
+    eqbars = {s: adjust_splits(s, load(f"eq15_{s}")) for s in STOCKS}
     eq = {s: Series(b) for s, b in eqbars.items() if b}
     idx = {}
     for s in STOCKS:
-        idx[s] = {b[0]: b for b in load(f"idx30_{s}")}
+        idx[s] = {b[0]: b for b in adjust_splits(s, load(f"idx30_{s}"))}
     btc1h = load("btc1h")
     stables = {"USDC": load("st15_USDC"), "USD1": load("st15_USD1")}
     stables = {k: v for k, v in stables.items() if v}
