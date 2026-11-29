@@ -742,6 +742,13 @@ def main():
     E, E_sh, E_skip = run_E(eq, funding)
     B, B_log = run_B(eq, funding)
     A, A_sh, A_ev = run_A(eq, idx, btc1h, stables, funding)
+    # A trades whose contract already gapped >= 3% in the first hour after the close (looks like earnings/news, not crypto)
+    starts = {e["id"]: e["start"] for e in A_ev}
+    for t in A + A_sh:
+        st0 = starts.get(t["event"])
+        sr = eq[t["inst"]]
+        p0, p1 = (sr.price_at(st0), sr.price_at(st0 + H1)) if st0 else (None, None)
+        t["gap1h"] = (p1 / p0 - 1) if p0 and p1 else None
     F = run_F(eq, btc1h)
     NOW = closure_now(eq, idx, btc1h, stables)
 
@@ -949,7 +956,12 @@ def write_report(s, C, E, E_sh, B, A, A_sh):
             w(f"| {r['id']} | {r['shock']} | {r['at']} | {pct(r['btc_dd'])} | {sm.get('USDC', '—')} | {sm.get('USD1', '—')} | {r['trades']} |")
     w(f"\n规则单 {a['trades']['n']} 笔，独立事件 {a['events_traded']} 个，每个事件平均 {money(a['event_avg'])} U；对照组影子 {a['shadow']['n']} 笔（{a['shadow_events']} 个事件），每个事件平均 {money(a['shadow_event_avg'])} U。\n")
     for t in sorted(A, key=lambda x: x["entry_ts"]):
-        w(f"- {t['inst']} {cn(t['entry_ts'])} 买 {t['entry_px']:.2f} → {cn(t['exit_ts'])} {t['exit_px']:.2f}，{t['reason_out']}，净 {money(t['net'])} U（{t['reason_in']}）")
+        flag = "【收盘后 1 小时内就跳空 {:.2f}%，像是财报或新闻，不是币圈带崩】".format(t["gap1h"] * 100) if t.get("gap1h") is not None and abs(t["gap1h"]) >= 0.03 else ""
+        w(f"- {t['inst']} {cn(t['entry_ts'])} 买 {t['entry_px']:.2f} → {cn(t['exit_ts'])} {t['exit_px']:.2f}，{t['reason_out']}，净 {money(t['net'])} U（{t['reason_in']}）{flag}")
+    gapped = [t for t in A if t.get("gap1h") is not None and abs(t["gap1h"]) >= 0.03]
+    if gapped:
+        rest = [t for t in A if t not in gapped]
+        w(f"\n去掉收盘后马上跳空的 {len(gapped)} 笔，A 剩 {len(rest)} 笔，合计 {money(sum(t['net'] for t in rest))} U。文档的模块 D 只管财报前 24 小时不开仓，管不到“财报已经出了、价格已经跳空”的情况，建议给 A 加一条：收盘后 1 小时内已经跳空 3% 以上的合约，这次休市不做。")
     w("")
     for nw in s.get("now") or []:
         sm = "，".join(f"{k} 最低 {v:g}" for k, v in nw["st_min"].items() if v is not None)
