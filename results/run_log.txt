@@ -1,22 +1,68 @@
 python: Python 3.14.4
-runner time (UTC): Sun Nov 29 09:28:51 UTC 2026
-response sample: {"code": "0", "data": [{"dateAggrType": "monthly", "details": [], "totalSizeMB": "0", "ts": "1795944532365"}], "msg": ""}
-response sample: {"code": "0", "data": [{"dateAggrType": "monthly", "details": [{"ccy": "", "dateRangeEnd": "1646064000000", "dateRangeStart": "1640966400000", "groupDetails": [{"dateTs": "1646064000000", "filename": "BTC-USDT-SWAP-fundingrates-2022-03.zip", "sizeMB": "0", "url": "https://static.okx.com/cdn/okex/traderecords/swaprates/monthly/202203/BTC-USDT-SWAP-fundingrates-2022-03.zip?v=1001"}, {"dateTs": "1643644800000", "filename": "BTC-USDT-SWAP-fundingrates-2022-02.zip", "sizeMB": "0", "url": "https://static.okx.com/cdn/okex/traderecords/swaprates/monthly/202202/BTC-USDT-SWAP-fundingrates-2022-02.zip?v=1001"}, {"dateTs": "1640966400000", "filename": "BTC-USDT-SWAP-fundingrates-2022-01.zip", "sizeMB": "0", "url": "https://static.okx.com/cdn/okex/traderecords/swaprates/monthly/202201/BTC-USDT-SWAP-fundingrates-2022-01.zip?v=1001"}], "groupSizeMB": "0", "instFamily": "BTC-USDT", "instId": "", "instType": "SWAP"}], "totalSizeMB": "0", "ts": "1795944532823"}], "msg": ""}
-csv head: BTC-USDT-SWAP-fundingrates-2022-03.csv ['instrument_name', 'funding_rate', 'funding_time'] [['BTC-USDT-SWAP', '-0.0001360076771935', '1646064000000'], ['BTC-USDT-SWAP', '-0.0000394827162276', '1646092800000']]
-csv head: BTC-USDT-SWAP-fundingrates-2022-02.csv ['instrument_name', 'funding_rate', 'funding_time'] [['BTC-USDT-SWAP', '-0.0000581707116303', '1643644800000'], ['BTC-USDT-SWAP', '-0.0000511327684886', '1643673600000']]
-BTC {"files": 57, "rows": 5153, "first": "2022-01-16", "last": "2026-09-30"}
-ETH {"files": 57, "rows": 5153, "first": "2022-01-16", "last": "2026-09-30"}
-SOL {"files": 57, "rows": 5144, "first": "2022-01-16", "last": "2026-09-30"}
-BNB {"files": 46, "rows": 4132, "first": "2022-12-23", "last": "2026-09-30"}
-XRP {"files": 57, "rows": 5153, "first": "2022-01-16", "last": "2026-09-30"}
-DOGE {"files": 57, "rows": 5144, "first": "2022-01-16", "last": "2026-09-30"}
-NVDA {"files": 7, "rows": 631, "first": "2026-03-04", "last": "2026-09-30"}
-TSLA {"files": 8, "rows": 651, "first": "2026-02-25", "last": "2026-09-30"}
-AAPL {"files": 7, "rows": 630, "first": "2026-03-04", "last": "2026-09-30"}
-MSFT {"files": 7, "rows": 630, "first": "2026-03-04", "last": "2026-09-30"}
-AMZN {"files": 8, "rows": 649, "first": "2026-02-26", "last": "2026-09-30"}
-META {"files": 7, "rows": 630, "first": "2026-03-04", "last": "2026-09-30"}
-GOOGL {"files": 7, "rows": 631, "first": "2026-03-04", "last": "2026-09-30"}
-MU {"files": 7, "rows": 631, "first": "2026-03-04", "last": "2026-09-30"}
-SNDK {"files": 7, "rows": 631, "first": "2026-03-04", "last": "2026-09-30"}
-SKHYNIX {"files": 4, "rows": 341, "first": "2026-06-10", "last": "2026-09-30"}
+runner time (UTC): Sun Nov 29 09:33:52 UTC 2026
+OK   A entry fill got 765.3825 want 765.3825
+OK   A qty got 2.613073 want 2.613073
+OK   A exit fill got 834.5825 want 834.5825
+OK   A gross got 180.82462 want 180.82
+OK   A fees got 2.090412 want 2.09
+OK   A funding got 2.090458 want 2.09
+OK   A net got 180.824666 want 180.82
+OK   A return % got 9.041233 want 9.04
+OK   B entry fill got 873.06325 want 873.0633
+OK   B qty got 1.145392 want 1.145392
+OK   B stop got 916.716413 want 916.72
+OK   B exit fill got 850.425 want 850.425
+OK   B gross got 25.929679 want 25.93
+OK   B fees got 0.987035 want 0.99
+OK   B net got 24.942644 want 24.94
+OK   B return % got 2.494264 want 2.49
+OK   C entry fill got 2047.5904 want 2047.5904
+OK   C qty got 0.976758 want 0.976758
+OK   C exit fill got 2190.438 want 2190.438
+OK   C gross got -139.527515 want -139.53
+OK   C fees got 2.069764 want 2.07
+OK   C net got -141.597279 want -141.6
+OK   C return % got -7.079864 want -7.08
+OK   E entry fill got 745.3725 want 745.3725
+OK   E qty got 2.683222 want 2.683222
+OK   E target got 850.0 want 850.0
+OK   E stop got 670.83525 want 670.84
+OK   E exit fill got 849.575 want 849.575
+OK   E gross got 279.598456 want 279.6
+OK   E fees got 2.139799 want 2.14
+OK   E net got 277.458657 want 277.46
+OK   E return % got 13.872933 want 13.87
+OK   C1 trades got 1 want 1
+OK   C1 side short got -1 want -1
+OK   C1 entry = open after crash bar got 75.0 want 75.0
+OK   C1 exit = open after breakout got 90.0 want 90.0
+OK   C2 trades (blocked) got 0 want 0
+OK   C2 shadow trades got 1 want 1
+OK   C2 shadow net == C1 net got -403.160672 want -403.16067213442693
+OK   C2 equity flat got 10000.0 want 10000.0
+OK   C1 equity = 10000 + net got 9596.839328 want 9596.839327865573
+OK   E trades got 1 want 1
+OK   E H got 100.2 want 100.2
+OK   E L got 74.0 want 74.0
+OK   E waits 6 closed 4H bars after the low got 1780444800000 want 1780444800000
+OK   E exit reason got True want True
+OK   E exit price >= target got True want True
+OK   E shadow trades got 1 want 1
+OK   E shadow enters at first 4H close <= 0.8H got True want True
+OK   E shadow enters before the rule trade got True want True
+OK   A trades got 1 want 1
+OK   A buys at the discount got 188.0 want 188.0
+OK   A entry after the shock ended got True want True
+OK   A exit 30 min after Monday open got 1778508000000 want 1778508000000
+OK   A exit price got 196.0 want 196.0
+OK   A control shadows (none: there was a shock) got 0 want 0
+OK   A shock closures got 1 want 1
+OK   US early close 11/27 13:00 ET = 18:00 UTC got 18 want 18
+OK   US Thanksgiving closed got None want None
+OK   US open before DST 14:30 UTC got 870 want 870
+OK   US open after DST 13:30 UTC got 810 want 810
+OK   KRX exam day opens 10:00 KST = 01:00 UTC got 1 want 1
+OK   KRX Chuseok closed got None want None
+
+failures: 0
+{"C": {"C1": {"all": {"n": 1651, "win": 0.3482737734706239, "net": 6757.442257819119, "avg": 4.092938981113942, "t": 0.8835029118382857, "avg_ret": 0.002046469490556971, "mdd": 0.3249294607350319, "pf": 1.077675684595382, "avg_win": 163.04875730065604, "avg_loss": -80.85092303908746}, "in": {"n": 770, "win": 0.35064935064935066, "net": 3082.6804476602797, "avg": 4.003481100857506, "t": 0.6008966958396812, "avg_ret": 0.002001740550428753, "mdd": 0.2743573673948901, "pf": 1.0724136973633305, "avg_win": 169.08550285257118, "avg_loss": -85.14081064506787}, "out": {"n": 881, "win": 0.34619750283768447, "net": 3674.761810158839, "avg": 4.171125777705833, "t": 0.6474301683032438, "avg_ret": 0.0020855628888529166, "mdd": 0.32958925413781776, "pf": 1.082717980194411, "avg_win": 157.70475304158361, "avg_loss": -77.12706227000723}, "long": {"n": 840, "win": 0.3345238095238095, "net": 8763.808834503381, "avg": 10.433105755361169, "t": 1.3616982568259381, "avg_ret": 0.005216552877680584, "mdd": 0.33552968546326367, "pf": 1.1968036241744213, "avg_win": 189.66027663261661, "avg_loss": -79.6614112688048}, "short": {"n": 811, "win": 0.3625154130702836, "net": -2006.3665766842619, "avg": -2.4739415248881156, "t": -0.48598880872087347, "avg_ret": -0.001236970762444058, "mdd": 0.6400414468080641, "pf": 0.9527523139378284, "avg_win": 137.6139378031019, "avg_loss": -82.1370682607277}, "by_coin": {"BTC": {"n": 282, "win": 0.36879432624113473, "net": 1708.933811128334, "avg": 6.06004897563239, "t": 0.8652077042652688, "avg_ret": 0.003030024487816194, "mdd": 0.12603028823896373, "pf": 1.1726691345919977, "avg_win": 111.59704245627047, "avg_loss": -55.60201463103255}, "ETH": {"n": 286, "win": 0.3076923076923077, "net": 517.1135493078365, "avg": 1.8080893332441834, "t": 0.19023471246299845, "avg_ret": 0.0009040446666220917, "mdd": 0.16984370809347882, "pf": 1.0347208026369847, "avg_win": 175.12037130898696, "avg_loss": -75.21959154486372}, "SOL": {"n": 297, "win": 0.4107744107744108, "net": 2398.0205226947432, "avg": 8.074143174056374, "t": 0.6987230696618585, "avg_ret": 0.004037071587028187, "mdd": 0.15932438272577581, "pf": 1.1268073568159964, "avg_win": 174.6619435643438, "avg_loss": -108.06135195517258}, "BNB": {"n": 228, "win": 0.3508771929824561, "net": -1026.8114510226148, "avg": -4.503558995713223, "t": -0.6239046575302021, "avg_ret": -0.0022517794978566116, "mdd": 0.1543580262310634, "pf": 0.8867695525143376, "avg_win": 100.5190246041395, "avg_loss": -61.272523103741726}, "XRP": {"n": 285, "win": 0.3157894736842105, "net": 705.0339297728672, "avg": 2.4738032623609376, "t": 0.16965356414558436, "avg_ret": 0.0012369016311804682, "mdd": 0.3047335480078028, "pf": 1.042715717661906, "avg_win": 191.22546305315058, "avg_loss": -84.64234741031122}, "DOGE": {"n": 273, "win": 0.3333333333333333, "net": 2455.151895937953, "avg": 8.99323038805111, "t": 0.6217398378839456, "avg_ret": 0.004496615194025555, "mdd": 0.14149786775663803, "pf": 1.138547682228907, "avg_win": 221.7118
