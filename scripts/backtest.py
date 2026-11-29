@@ -185,7 +185,11 @@ def stats(trades, cap=CAP, curve=None):
         for _, v in curve:
             peak = max(peak, v)
             mdd = max(mdd, (peak - v) / peak)
-    return {"n": n, "win": len(wins) / n, "net": sum(nets), "avg": sum(nets) / n,
+    tval = None
+    if n > 2:
+        sd = statistics.stdev(nets)
+        tval = (sum(nets) / n) / (sd / math.sqrt(n)) if sd > 0 else None
+    return {"n": n, "win": len(wins) / n, "net": sum(nets), "avg": sum(nets) / n, "t": tval,
             "avg_ret": sum(t["ret"] for t in trades) / n, "mdd": mdd,
             "pf": (sum(wins) / -sum(losses)) if losses and sum(losses) < 0 else None,
             "avg_win": (sum(wins) / len(wins)) if wins else None,
@@ -590,6 +594,39 @@ def run_A(eq, idx, btc1h, stables, funding, max_pos=5):
     return trades, sh, events
 
 
+def closure_now(eq, idx, btc1h, stables):
+    """State of the closure that is still running at the end of the data (it has no exit yet, so it is not in A)."""
+    now = max(sr.ts[-1] for sr in eq.values() if sr.ts) + M15
+    today = datetime.fromtimestamp(now / 1000, tz=UTC).date()
+    st = {k: Series(v) for k, v in stables.items()}
+    out = []
+    for market, syms in (("US", US_STOCKS), ("KR", KR_STOCKS)):
+        ss = sessions(market, today - timedelta(days=10), today + timedelta(days=10))
+        for k in range(len(ss) - 1):
+            c_start, nxt_open = ss[k][1], ss[k + 1][0]
+            if not (c_start <= now < nxt_open):
+                continue
+            hb = [b for b in btc1h if b[0] >= ceil_to(c_start, H1) and b[0] + H1 <= now]
+            hi, dd = None, 0.0
+            for b in hb:
+                hi = b[2] if hi is None else max(hi, b[2])
+                dd = min(dd, b[3] / hi - 1)
+            smin = {n: min((b[3] for b in sr.bars if c_start <= b[0] < now), default=None) for n, sr in st.items()}
+            rows = []
+            for sym in syms:
+                sr = eq.get(sym)
+                ib = idx.get(sym, {}).get(c_start - M30)
+                if not sr or not ib:
+                    continue
+                P0 = ib[4]
+                closes = [b[4] for b in sr.bars if c_start <= b[0] < now]
+                if closes:
+                    rows.append({"sym": sym, "P0": P0, "min": min(closes) / P0 - 1, "now": closes[-1] / P0 - 1})
+            out.append({"market": market, "since": cn(c_start), "open": cn(nxt_open), "btc_dd": dd, "st_min": smin,
+                        "shock": dd <= -0.05 or any(v is not None and v < 0.99 for v in smin.values()), "rows": rows})
+    return out
+
+
 # ---------------------------------------------------------------- observation F
 def run_F(eq, btc1h):
     nv = eq.get("NVDA")
@@ -686,7 +723,9 @@ def main():
         merged.update({t: r for t, r in ev})
         fund_ev[c] = sorted(merged.items())
     for s in STOCKS:
-        fund_ev[s] = load_funding(f"fund_{s}")
+        merged = {t: r for t, r in load_funding(f"fundhist_{s}")}
+        merged.update({t: r for t, r in load_funding(f"fund_{s}")})
+        fund_ev[s] = sorted(merged.items())
     c4_open = {c: {b[0]: b[1] for b in bars} for c, bars in c4h.items()}
 
     def mark(inst, t):
@@ -704,6 +743,7 @@ def main():
     B, B_log = run_B(eq, funding)
     A, A_sh, A_ev = run_A(eq, idx, btc1h, stables, funding)
     F = run_F(eq, btc1h)
+    NOW = closure_now(eq, idx, btc1h, stables)
 
     for name, tr in (("trades_C1", C["C1"]), ("trades_C2", C["C2"]), ("shadow_C2", C["C2_shadow"]),
                      ("trades_E", E), ("shadow_E", E_sh), ("trades_B", B), ("trades_A", A), ("shadow_A", A_sh)):
@@ -717,9 +757,16 @@ def main():
     for s, srs in eq.items():
         rng[s] = (cn(srs.ts[0]), cn(srs.ts[-1]), len(srs.ts))
     summary["ranges"] = rng
+    def closed(tr):
+        return [t for t in tr if "期末" not in t["reason_out"]]
+
+    def still_open(tr):
+        o = [t for t in tr if "期末" in t["reason_out"]]
+        return {"n": len(o), "net": sum(t["net"] for t in o)}
     summary["C"] = {}
     for acct in ("C1", "C2"):
-        tr = C[acct]
+        summary.setdefault("open", {})[acct] = still_open(C[acct])
+        tr = closed(C[acct])
         ins = [t for t in tr if t["entry_ts"] < C_SPLIT]
         oos = [t for t in tr if t["entry_ts"] >= C_SPLIT]
         summary["C"][acct] = {"all": stats(tr, curve=curves[acct]), "in": stats(ins), "out": stats(oos),
@@ -728,13 +775,31 @@ def main():
                               "by_coin": {c: stats([t for t in tr if t["inst"] == c]) for c in COINS},
                               "funding_full": sum(1 for t in tr if t["funding_status"] == "完整"),
                               "funding_sum": sum(t["funding"] for t in tr)}
-    sh = C["C2_shadow"]
+    summary["open"]["C2_shadow"] = still_open(C["C2_shadow"])
+    sh = closed(C["C2_shadow"])
     summary["C"]["C2_shadow"] = {"all": stats(sh), "in": stats([t for t in sh if t["entry_ts"] < C_SPLIT]),
                                  "out": stats([t for t in sh if t["entry_ts"] >= C_SPLIT])}
-    c1s = [t for t in C["C1"] if t["side"] == -1]
+
+    def year(t):
+        return datetime.fromtimestamp(t["entry_ts"] / 1000, tz=UTC).year
+    c1c, c2c = closed(C["C1"]), closed(C["C2"])
+    years = sorted({year(t) for t in c1c})
+    summary["C"]["by_year"] = {y: {"C1": stats([t for t in c1c if year(t) == y]),
+                                   "C2": stats([t for t in c2c if year(t) == y]),
+                                   "shadow": stats([t for t in sh if year(t) == y])} for y in years}
+    c1s = [t for t in c1c if t["side"] == -1]
     summary["C"]["C1_short_deep"] = stats([t for t in c1s if "离 30 天高点 -" in t["reason_in"] and
                                            float(t["reason_in"].split("离 30 天高点 ")[1].rstrip("%")) <= -20])
-    summary["E"] = {"trades": stats(E), "shadow": stats(E_sh), "skipped_max5": len(E_skip)}
+    Ec, Esc = closed(E), closed(E_sh)
+    above = [t for t in E if t["reason_out"].startswith("止盈") and t["entry_raw"] >= (t["H"] + t["L"]) / 2]
+    summary["E"] = {"trades": stats(Ec), "shadow": stats(Esc), "skipped_max5": len(E_skip),
+                    "open": still_open(E), "open_list": [{"sym": t["inst"], "in": cn(t["entry_ts"]), "px": t["entry_px"],
+                                                          "now": t["exit_raw"], "net": t["net"]} for t in E if "期末" in t["reason_out"]],
+                    "shadow_open": still_open(E_sh),
+                    "above_target": {"n": len(above), "net": sum(t["net"] for t in above)},
+                    "by_sym": {x: {"rule": stats([t for t in Ec if t["inst"] == x]),
+                                   "shadow": stats([t for t in Esc if t["inst"] == x])} for x in STOCKS}}
+    summary["now"] = NOW
     summary["B"] = {"trades": stats(B), "nvda_10pct_slots": len(B_log), "log": B_log}
     shock_ev = [e for e in A_ev if e["shock"]]
     ev_net = {}
@@ -801,14 +866,14 @@ def write_report(s, C, E, E_sh, B, A, A_sh):
     c = s["C"]
     w(f"- **C（币圈通道突破）**：C1 {c['C1']['all']['n']} 笔，合计 {money(c['C1']['all']['net'])} U；C2 {c['C2']['all']['n']} 笔，合计 {money(c['C2']['all']['net'])} U。C2 拦下的空单影子合计 {money(c['C2_shadow']['all']['net'])} U。判定：**{verdict_C(c)}**。")
     e = s["E"]
-    w(f"- **E（大跌后等恐慌停了再抄底）**：{e['trades']['n']} 笔，合计 {money(e['trades']['net'])} U；“恐慌当天就抄”的影子单 {e['shadow']['n']} 笔，合计 {money(e['shadow']['net'])} U。判定：**{verdict_E(e)}**（要 30 笔）。")
+    w(f"- **E（大跌后等恐慌停了再抄底）**：{e['trades']['n']} 笔，合计 {money(e['trades']['net'])} U；“恐慌当天就抄”的影子单 {e['shadow']['n']} 笔，合计 {money(e['shadow']['net'])} U。判定：**{verdict_E(e)}**（样本要求 30 笔，{'已够' if e['trades']['n'] >= 30 else '还不够'}）。")
     b = s["B"]
-    w(f"- **B（龙头暴涨空小弟）**：英伟达 24 小时涨 10% 以上的检查点 {b['nvda_10pct_slots']} 个，成交 {b['trades']['n']} 笔，合计 {money(b['trades']['net'])} U。判定：**{verdict_B(b)}**（要 20 次）。")
+    w(f"- **B（龙头暴涨空小弟）**：英伟达 24 小时涨 10% 以上的检查点 {b['nvda_10pct_slots']} 个，成交 {b['trades']['n']} 笔，合计 {money(b['trades']['net'])} U。判定：**{verdict_B(b)}**（样本要求 20 次）。")
     a = s["A"]
-    w(f"- **A（休市错价）**：{a['closures']} 次休市里有加密冲击的 {a['shock_closures']} 次；成交 {a['trades']['n']} 笔（{a['events_traded']} 个独立事件），合计 {money(a['trades']['net'])} U；对照组影子 {a['shadow']['n']} 笔，合计 {money(a['shadow']['net'])} U。判定：**{verdict_A(a)}**（要 30 个独立事件）。\n")
+    w(f"- **A（休市错价）**：{a['closures']} 次休市里有加密冲击的 {a['shock_closures']} 次；成交 {a['trades']['n']} 笔（{a['events_traded']} 个独立事件），合计 {money(a['trades']['net'])} U；对照组影子 {a['shadow']['n']} 笔，合计 {money(a['shadow']['net'])} U。判定：**{verdict_A(a)}**（样本要求 30 个独立事件）。\n")
 
     w("## C：币圈 4 小时通道突破（BTC、ETH、SOL、BNB、XRP、DOGE）\n")
-    w(f"时间：2022-01-01 到最新（BNB 从欧易上线 30 天后开始）。样本内 = 2024-07-01 之前开仓，样本外 = 之后开仓。\n")
+    w(f"时间：2022-01-01 到最新（BNB 从欧易上线 30 天后开始）。参数开跑前就定死、没有优化过，所以按开仓时间切成前后两半，看两段是不是一致。\n")
     w("| 账户 | 笔数 | 胜率 | 平均每笔 | 合计净盈亏 | 最大回撤 | 盈亏比 |")
     w("| --- | --- | --- | --- | --- | --- | --- |")
     for k, nm in (("C1", "C1 全做"), ("C2", "C2 不追空")):
@@ -819,7 +884,7 @@ def write_report(s, C, E, E_sh, B, A, A_sh):
     w(f"| C2 拦下的空单（影子） | {x['n']} | {pct(x['win'])} | {money(x['avg'])} | {money(x['net'])} | — | — |\n")
     w("| 分段 | C1 笔数 | C1 合计 | C2 笔数 | C2 合计 | 影子空单笔数 | 影子空单合计 |")
     w("| --- | --- | --- | --- | --- | --- | --- |")
-    for seg, nm in (("in", "样本内（2022-01 至 2024-06）"), ("out", "样本外（2024-07 至今）")):
+    for seg, nm in (("in", "前半段（2022-01 至 2024-06）"), ("out", "后半段（2024-07 至今）")):
         w(f"| {nm} | {c['C1'][seg]['n']} | {money(c['C1'][seg]['net'])} | {c['C2'][seg]['n']} | {money(c['C2'][seg]['net'])} | {c['C2_shadow'][seg]['n']} | {money(c['C2_shadow'][seg]['net'])} |")
     w("")
     w("| 方向 | C1 笔数 | C1 胜率 | C1 合计 | C2 笔数 | C2 合计 |")
@@ -831,11 +896,32 @@ def write_report(s, C, E, E_sh, B, A, A_sh):
     w("| --- | --- | --- | --- | --- |")
     for coin in COINS:
         w(f"| {coin} | {c['C1']['by_coin'][coin]['n']} | {money(c['C1']['by_coin'][coin]['net'])} | {c['C2']['by_coin'][coin]['n']} | {money(c['C2']['by_coin'][coin]['net'])} |")
-    w(f"\n资金费：欧易接口只给最近约 3 个月的资金费记录，C1 只有 {c['C1']['funding_full']} 笔有完整资金费数据，其余按“数据缺失”记 0。\n")
+    w("\n| 年份 | C1 笔数 | C1 合计 | C2 笔数 | C2 合计 | 拦下的空单（影子）笔数 | 影子合计 |")
+    w("| --- | --- | --- | --- | --- | --- | --- |")
+    for y, v in c["by_year"].items():
+        w(f"| {y} | {v['C1']['n']} | {money(v['C1']['net'])} | {v['C2']['n']} | {money(v['C2']['net'])} | {v['shadow']['n']} | {money(v['shadow']['net'])} |")
+    op = s.get("open", {})
+    w(f"\n上面只算已经平仓的单子。期末还开着的：C1 {op['C1']['n']} 笔（浮动 {money(op['C1']['net'])} U），C2 {op['C2']['n']} 笔（浮动 {money(op['C2']['net'])} U）。")
+    t1, t2 = c["C1"]["all"]["t"], c["C2"]["all"]["t"]
+    w(f"\n平均每笔离 0 有多远（t 值，大于 2 才算比较可靠）：C1 {t1:.2f}，C2 {t2:.2f}，影子空单 {c['C2_shadow']['all']['t']:.2f}。")
+    w(f"\n资金费：C1 有 {c['C1']['funding_full']} 笔有完整资金费数据（合计 {money(c['C1']['funding_sum'])} U），其余没有数据，按“数据缺失”记 0。\n")
 
     w("## E：大跌 20% 后、24 小时不创新低再买（股票合约）\n")
     x, y = e["trades"], e["shadow"]
     w(f"| 组 | 笔数 | 胜率 | 平均每笔 | 合计 |\n| --- | --- | --- | --- | --- |\n| 规则单 | {x['n']} | {pct(x['win'])} | {money(x['avg'])} | {money(x['net'])} |\n| 影子：跌破 20% 当场就抄 | {y['n']} | {pct(y['win'])} | {money(y['avg'])} | {money(y['net'])} |\n")
+    w("| 品种 | 规则单笔数 | 规则单合计 | 影子笔数 | 影子合计 |\n| --- | --- | --- | --- | --- |")
+    for sym, v in e["by_sym"].items():
+        if v["rule"]["n"] or v["shadow"]["n"]:
+            w(f"| {sym} | {v['rule']['n']} | {money(v['rule']['net'])} | {v['shadow']['n']} | {money(v['shadow']['net'])} |")
+    eo = e["open"]
+    w(f"上面只算已经平仓的 {x['n']} 笔。另有 {eo['n']} 笔是 11 月 22–27 日存储股暴跌后买的，还没平，按最新价浮动 {money(eo['net'])} U，不计入判定：")
+    for r in e["open_list"]:
+        w(f"- {r['sym']} {r['in']} 买 {r['px']:.2f}，现价 {r['now']:.2f}，浮动 {money(r['net'])} U")
+    ab = e["above_target"]
+    if ab["n"]:
+        w(f"\n有 {ab['n']} 笔买的时候价格已经高过目标价 (H+L)/2，下一次检查就“止盈”平掉（合计 {money(ab['net'])} U）。文档没写“买入时价格要低于目标价”，建议补上。")
+    te = "—" if x["t"] is None else f"{x['t']:.2f}"
+    w(f"\n平均每笔的 t 值：规则单 {te}。SNDK 在 2026-11-20 做了 1 拆 8，之前的价格都已除以 8。\n")
     if e["skipped_max5"]:
         w(f"因为同时最多 5 笔，跳过了 {e['skipped_max5']} 个信号。\n")
     w("| 品种 | 买入（UTC+8） | 买价 | 卖出 | 卖价 | 原因 | 净盈亏 |\n| --- | --- | --- | --- | --- | --- | --- |")
@@ -865,6 +951,12 @@ def write_report(s, C, E, E_sh, B, A, A_sh):
     for t in sorted(A, key=lambda x: x["entry_ts"]):
         w(f"- {t['inst']} {cn(t['entry_ts'])} 买 {t['entry_px']:.2f} → {cn(t['exit_ts'])} {t['exit_px']:.2f}，{t['reason_out']}，净 {money(t['net'])} U（{t['reason_in']}）")
     w("")
+    for nw in s.get("now") or []:
+        sm = "，".join(f"{k} 最低 {v:g}" for k, v in nw["st_min"].items() if v is not None)
+        rows = "，".join(f"{r['sym']} 最低 {r['min']*100:+.2f}% / 现在 {r['now']*100:+.2f}%" for r in nw["rows"])
+        w(f"- 还没结束的休市（{'美股' if nw['market'] == 'US' else '韩股'}，{nw['since']} 收盘，{nw['open']} 开盘）：BTC 最大跌幅 {nw['btc_dd']*100:.2f}%，{sm}，{'有' if nw['shock'] else '没有'}加密冲击。相对 P0：{rows}。还没到 −4%，规则 A 不会买。" if all(r['min'] > -0.04 for r in nw['rows']) else
+          f"- 还没结束的休市（{nw['market']}，{nw['since']} 收盘）：BTC 最大跌幅 {nw['btc_dd']*100:.2f}%，{sm}。相对 P0：{rows}。")
+    w("")
     F = s.get("F") or {}
     if F:
         w("## 观察 F：英伟达 24 小时跌 5% 以上后，BTC 怎么走\n")
@@ -872,7 +964,7 @@ def write_report(s, C, E, E_sh, B, A, A_sh):
     w("## 这次回测和 Muse 实跑的差别\n")
     w("- 用的是欧易数据，Muse 文档写的是币安。欧易的股票合约休市时指数也会动（币安是固定在收盘价），所以 A 的 P0 取的是“收盘那一刻的欧易指数价”。")
     w("- 股票合约 2026 年 2–3 月才上线（海力士 6 月 10 日），A、B、E 的样本都很少，只能看方向，不能下结论。")
-    w("- 资金费：欧易接口只给最近约 3 个月，更早的记为数据缺失（按 0 算）。")
+    w("- 资金费：用欧易公开的历史资金费文件（2022-01-16 起）加最近 3 个月的接口数据；更早的几笔记为数据缺失（按 0 算）。")
     w("- 每 15 分钟检查一次，用的是 15 分钟 K 线收盘价；C 用 4 小时 K 线，信号出来后按下一根开盘价成交。")
     w("- 模块 D（财报保护）没有测：拿不到财报日期。美股、韩股的节假日按 2026 年交易所日历手工写入。")
     with open(os.path.join(RES, "REPORT.md"), "w") as f:
